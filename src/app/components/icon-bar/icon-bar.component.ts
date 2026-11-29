@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, Optional } from '@angular/core';
 import { TabObjectName } from 'src/app/shared/models/tabs.model';
 import {
   AppService,
@@ -13,6 +13,12 @@ import {
   VideoPlayers,
 } from '../../shared';
 
+import { ToastrService } from 'ngx-toastr';
+import { buildFeedbackMailto } from './feedback-mailto.logic';
+import { grafanaLinks, GrafanaLink, GRAFANA_TOOLTIP } from './grafana-links.logic';
+import { redactTokens, hasToken } from '../../shared/token-safety.logic';
+import { RequestLogService } from '../../shared/services/request-log.service';
+import { SessionReportService } from '../export-report/session-report.service';
 const { version: appVersion } = require('./../../../../package.json');
 
 @Component({
@@ -53,6 +59,14 @@ export class IconBarComponent implements OnInit {
   @Output() public onTogglePlayerLogs = new EventEmitter<boolean>();
   @Output() public onToggleHlsIssues = new EventEmitter<boolean>();
   @Output() public onToggleClip = new EventEmitter<boolean>();
+  @Output() public onToggleBitrateAudit = new EventEmitter<boolean>();
+  @Output() public onToggleStartup = new EventEmitter<boolean>();
+  @Output() public onToggleLive = new EventEmitter<boolean>();
+  @Output() public onToggleLadderCheck = new EventEmitter<boolean>();
+  @Output() public onToggleAudioCompare = new EventEmitter<boolean>();
+  @Output() public onToggleCaptionCheck = new EventEmitter<boolean>();
+  @Output() public onToggleCompare = new EventEmitter<boolean>();
+  @Output() public onToggleEdgeView = new EventEmitter<boolean>();
   @Output() public onToggleFrameOverlay = new EventEmitter<boolean>();
   @Output() public onToggleUseGlobalToken = new EventEmitter<boolean>();
   @Output() public onTogglePolling = new EventEmitter<boolean>();
@@ -64,10 +78,12 @@ export class IconBarComponent implements OnInit {
 
   public showScrollingOptions = false;
   public showPollingOptions = false;
+  public showGrafanaOptions = false;
+  public grafanaTooltip = GRAFANA_TOOLTIP;
 
   public storeViewerText = 'Save Viewer';
   public copyUrlText = 'Copy Current URL';
-  public shiftCopyUrlText = 'Copy URI Encoded URL';
+  public shiftCopyUrlText = 'Copy URI Encoded URL + token';
   public copyManifestText = 'Copy Manifest';
   public copyPermalinkText = 'Copy Permalink';
   public clearSessionText = 'Clear Session';
@@ -83,10 +99,32 @@ export class IconBarComponent implements OnInit {
     public storageService: StorageService,
     public copyService: CopyService,
     public ga: GoogleAnalyticsEventsService,
-    public appService: AppService
+    public appService: AppService,
+    private toastrService: ToastrService,
+    private reportService: SessionReportService,
+    @Optional() private requestLog: RequestLogService
   ) {}
 
   public ngOnInit() {}
+
+  public exportReportText = 'Export Report';
+
+  /** One click: downloads the redacted session report (HTML, or JSON with shift) for a ticket. */
+  public exportReport = (format: 'html' | 'json' = 'html') => {
+    const result = this.reportService.export(
+      {
+        viewerState: this.viewerState,
+        requestLog: this.requestLog,
+        manifestUrl: this.currentUrl || this.setManifestUrl,
+        params: this.params,
+        manifest: this.manifest,
+      },
+      format
+    );
+    this.exportReportText = result === 'downloaded' ? 'Report saved' : result === 'copied' ? 'Too big: JSON copied' : 'Export failed';
+    setTimeout(() => (this.exportReportText = 'Export Report'), 2500);
+    this.submitEvent(this.GA_CLICK, 'ExportReport:' + format, this.GA_ICON_BAR);
+  };
 
   public setScrolling = (scrollType: ScrollTypes) => {
     this.onScrollingSet.emit(scrollType);
@@ -187,6 +225,54 @@ export class IconBarComponent implements OnInit {
     this.submitEvent(this.GA_CLICK, 'ToggleClip:' + toggled, this.GA_ICON_BAR);
   };
 
+  public toggleBitrateAudit = (toggled: boolean) => {
+    this.onToggleBitrateAudit.emit(toggled);
+    this.viewerState.updateActiveTab(TabObjectName.BITRATEAUDIT, toggled);
+    this.submitEvent(this.GA_CLICK, 'ToggleBitrateAudit:' + toggled, this.GA_ICON_BAR);
+  };
+
+  public toggleStartup = (toggled: boolean) => {
+    this.onToggleStartup.emit(toggled);
+    this.viewerState.updateActiveTab(TabObjectName.STARTUP, toggled);
+    this.submitEvent(this.GA_CLICK, 'ToggleStartup:' + toggled, this.GA_ICON_BAR);
+  };
+
+  public toggleLive = (toggled: boolean) => {
+    this.onToggleLive.emit(toggled);
+    this.viewerState.updateActiveTab(TabObjectName.LIVE, toggled);
+    this.submitEvent(this.GA_CLICK, 'ToggleLive:' + toggled, this.GA_ICON_BAR);
+  };
+
+  public toggleLadderCheck = (toggled: boolean) => {
+    this.onToggleLadderCheck.emit(toggled);
+    this.viewerState.updateActiveTab(TabObjectName.LADDERCHECK, toggled);
+    this.submitEvent(this.GA_CLICK, 'ToggleLadderCheck:' + toggled, this.GA_ICON_BAR);
+  };
+
+  public toggleAudioCompare = (toggled: boolean) => {
+    this.onToggleAudioCompare.emit(toggled);
+    this.viewerState.updateActiveTab(TabObjectName.AUDIOCOMPARE, toggled);
+    this.submitEvent(this.GA_CLICK, 'ToggleAudioCompare:' + toggled, this.GA_ICON_BAR);
+  };
+
+  public toggleCaptionCheck = (toggled: boolean) => {
+    this.onToggleCaptionCheck.emit(toggled);
+    this.viewerState.updateActiveTab(TabObjectName.CAPTIONCHECK, toggled);
+    this.submitEvent(this.GA_CLICK, 'ToggleCaptionCheck:' + toggled, this.GA_ICON_BAR);
+  };
+
+  public toggleCompare = (toggled: boolean) => {
+    this.onToggleCompare.emit(toggled);
+    this.viewerState.updateActiveTab(TabObjectName.COMPARE, toggled);
+    this.submitEvent(this.GA_CLICK, 'ToggleCompare:' + toggled, this.GA_ICON_BAR);
+  };
+
+  public toggleEdgeView = (toggled: boolean) => {
+    this.onToggleEdgeView.emit(toggled);
+    this.viewerState.updateActiveTab(TabObjectName.EDGEVIEW, toggled);
+    this.submitEvent(this.GA_CLICK, 'ToggleEdgeView:' + toggled, this.GA_ICON_BAR);
+  };
+
   public toggleFrameOverlay = (toggled: boolean) => {
     this.onToggleFrameOverlay.emit(toggled);
     this.viewerState.updateActiveTab('Frame Overlay', toggled);
@@ -224,11 +310,22 @@ export class IconBarComponent implements OnInit {
     }, 1000);
   };
 
-  public saveCurrentViewer = (): void => {
+  /** Strip Akamai tokens unless Shift is held (explicit opt-in), warning when a token is shared. */
+  private tokenSafe = (url: string, withToken: boolean): string => {
+    if (!withToken) {
+      return redactTokens(url);
+    }
+    if (hasToken(url)) {
+      this.toastrService.warning('Token included. Anyone with this link can play until it expires.', 'Copied with token');
+    }
+    return url;
+  };
+
+  public saveCurrentViewer = (event?: MouseEvent): void => {
     const previousStoreText = this.storeViewerText;
     this.submitEvent(this.GA_CLICK, 'SaveCurrentViewer', this.GA_ICON_BAR);
     this.storageService
-      .saveViewer(this.id, (this.setManifestUrl || this.currentUrl || '') + this.params, {
+      .saveViewer(this.id, this.tokenSafe((this.setManifestUrl || this.currentUrl || '') + this.params, !!(event && event.shiftKey)), {
         showVideo: this.viewerState.showVideo,
         muteVideo: this.viewerState.muteVideo,
         useNative: this.viewerState.useNative,
@@ -249,6 +346,14 @@ export class IconBarComponent implements OnInit {
         showSubtitles: this.viewerState.showSubtitles,
         showWhisperSubtitles: this.viewerState.showWhisperSubtitles,
         showFrameOverlay: this.viewerState.showFrameOverlay,
+        showBitrateAudit: this.viewerState.showBitrateAudit,
+        showStartup: this.viewerState.showStartup,
+        showLive: this.viewerState.showLive,
+        showLadderCheck: this.viewerState.showLadderCheck,
+        showAudioCompare: this.viewerState.showAudioCompare,
+        showCaptionCheck: this.viewerState.showCaptionCheck,
+        showCompare: this.viewerState.showCompare,
+        showEdgeView: this.viewerState.showEdgeView,
       })
       .then(() => {
         this.storeViewerText = 'Stored ✅';
@@ -265,7 +370,7 @@ export class IconBarComponent implements OnInit {
     this.submitEvent(this.GA_CLICK, 'CopyText', this.GA_ICON_BAR);
     const originalText = this.copyUrlText;
     const originalShiftText = this.shiftCopyUrlText;
-    url = this.currentUrl ? this.currentUrl + this.params : '';
+    url = this.currentUrl ? this.tokenSafe(this.currentUrl + this.params, event.shiftKey) : '';
     if (event.shiftKey && url) {
       url = encodeURIComponent(url);
     }
@@ -312,9 +417,9 @@ export class IconBarComponent implements OnInit {
     }
   }
 
-  public copyPermalinkUrl = () => {
+  public copyPermalinkUrl = (event?: MouseEvent) => {
     const originalText = this.copyPermalinkText;
-    const textToCopy = this.generatePermalinkUrl();
+    const textToCopy = this.tokenSafe(this.generatePermalinkUrl(), !!(event && event.shiftKey));
     this.submitEvent(this.GA_CLICK, 'CopyPermalinkUrl', this.GA_ICON_BAR);
     this.copyService
       .copyText(textToCopy)
@@ -332,15 +437,72 @@ export class IconBarComponent implements OnInit {
       });
   };
 
-  public openDemoPage = () => {
+  public openDemoPage = (event?: MouseEvent) => {
     this.submitEvent(this.GA_CLICK, 'OpenDemoPage', this.GA_ICON_BAR);
-    window.open(this.generateMetricsUrl(), '_blank');
+    window.open(this.tokenSafe(this.generateMetricsUrl(), !!(event && event.shiftKey)), '_blank');
+  };
+
+  private grafanaLinksFor: { url: string; links: GrafanaLink[] } = { url: '', links: [] };
+
+  /** Same array until the URL changes: a new array each change detection made ngFor rebuild the
+   * options between mousedown and mouseup, and the browser then drops the click. */
+  public getGrafanaLinks(): GrafanaLink[] {
+    const url = this.currentUrl || '';
+    if (url !== this.grafanaLinksFor.url) {
+      this.grafanaLinksFor = { url, links: grafanaLinks(url) };
+    }
+    return this.grafanaLinksFor.links;
+  }
+
+  /** Anchors pop-out menus (fixed-position, see icon-bar.component.scss) to the item that was clicked. */
+  public onMenuClick = (event: MouseEvent) => {
+    const menu = event.currentTarget as HTMLElement;
+    const item = (event.target as HTMLElement).closest('.iconWrapper');
+    if (!item || !menu.contains(item)) {
+      return;
+    }
+    this.popOpenScrollTop = menu.scrollTop;
+    // Items in the lower half open their pop-out upwards so it stays on screen.
+    const rect = item.getBoundingClientRect();
+    const opensUp = rect.top > window.innerHeight / 2;
+    menu.style.setProperty('--pop-y', opensUp ? 'auto' : `${Math.round(rect.top)}px`);
+    menu.style.setProperty('--pop-bottom', opensUp ? `${Math.round(window.innerHeight - rect.bottom)}px` : 'auto');
+  };
+
+  private popOpenScrollTop = 0;
+
+  /** Pop-outs don't follow the scrolled list, so a real scroll closes them; small nudges
+   * (trackpad momentum, scroll-into-view on click) are ignored. */
+  public onMenuScroll = (event: Event) => {
+    const menu = event.target as HTMLElement;
+    if (Math.abs(menu.scrollTop - this.popOpenScrollTop) < 24) {
+      return;
+    }
+    this.showScrollingOptions = false;
+    this.showPollingOptions = false;
+    this.showGrafanaOptions = false;
+  };
+
+  public setGrafanaShow = (show: boolean) => {
+    this.showGrafanaOptions = show;
+  };
+
+  /** The options are real links (target=_blank), so the browser opens them; this only logs and closes the menu. */
+  public onGrafanaLinkClick = (link: GrafanaLink, event: Event) => {
+    event.stopPropagation();
+    this.submitEvent(this.GA_CLICK, 'OpenGrafana:' + link.label, this.GA_ICON_BAR);
+    // Close after the browser has followed the link; removing the anchor mid-click can cancel it.
+    setTimeout(() => (this.showGrafanaOptions = false));
   };
 
   public openFeedbackPage = () => {
     this.submitEvent(this.GA_CLICK, 'OpenFeedbackPage', this.GA_ICON_BAR);
-    window.open('https://docs.google.com/forms/d/1z5lzDjGy5PLadpxp2awVU67KuLRnB9aJYzOqtzDoYAA/prefill');
+    window.open(this.generateFeedbackMailto(), '_self');
   };
+
+  public generateFeedbackMailto(): string {
+    return buildFeedbackMailto(this.version, redactTokens(this.currentUrl || ''));
+  }
 
   public generateMetricsUrl(): string {
     if (this.type === 'dash') {

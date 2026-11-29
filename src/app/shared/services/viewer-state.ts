@@ -42,6 +42,7 @@ export interface PlayerConfigs {
   [VideoPlayers.HLS_PLAYER]: string | undefined;
   [VideoPlayers.DASH_PLAYER]: string | undefined;
   [VideoPlayers.SHAKA_PLAYER]: string | undefined;
+  [VideoPlayers.VIDEOJS_PLAYER]?: string | undefined;
 }
 
 export class ViewerState {
@@ -66,6 +67,14 @@ export class ViewerState {
   public _showClip: boolean;
   public _showWhisperSubtitles: boolean;
   public _showFrameOverlay: boolean;
+  public _showBitrateAudit: boolean;
+  public _showStartup: boolean;
+  public _showLive: boolean;
+  public _showLadderCheck: boolean;
+  public _showAudioCompare: boolean;
+  public _showCaptionCheck: boolean;
+  public _showCompare: boolean;
+  public _showEdgeView: boolean;
   public _showPolling: boolean;
   public _showExplode = true;
   public _isMasterOpen: boolean;
@@ -94,6 +103,7 @@ export class ViewerState {
     [VideoPlayers.HLS_PLAYER]: undefined,
     [VideoPlayers.DASH_PLAYER]: undefined,
     [VideoPlayers.SHAKA_PLAYER]: undefined,
+    [VideoPlayers.VIDEOJS_PLAYER]: undefined,
   };
   public levelManifests: ParsedManifest[];
   public syncScteData = false;
@@ -417,6 +427,30 @@ export class ViewerState {
   }
   public get showClip(): boolean {
     return this._showClip;
+  }
+  public get showBitrateAudit(): boolean {
+    return this._showBitrateAudit;
+  }
+  public get showStartup(): boolean {
+    return this._showStartup;
+  }
+  public get showLive(): boolean {
+    return this._showLive;
+  }
+  public get showLadderCheck(): boolean {
+    return this._showLadderCheck;
+  }
+  public get showAudioCompare(): boolean {
+    return this._showAudioCompare;
+  }
+  public get showCaptionCheck(): boolean {
+    return this._showCaptionCheck;
+  }
+  public get showCompare(): boolean {
+    return this._showCompare;
+  }
+  public get showEdgeView(): boolean {
+    return this._showEdgeView;
   }
   public get showWhisperSubtitles(): boolean {
     return this._showWhisperSubtitles;

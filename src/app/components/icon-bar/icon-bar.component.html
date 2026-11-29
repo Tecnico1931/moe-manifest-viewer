@@ -1,5 +1,5 @@
 <div class="bar" [ngClass]="{ showLargeMenu: showIconText }">
-  <div class="sidebarWrapper">
+  <div class="sidebarWrapper" (scroll)="onMenuScroll($event)" (mousedown)="onMenuClick($event)">
     <div class="iconWrapper" (click)="explodeManifest()" *ngIf="viewerState.showExplode">
       <em class="material-icons">&#xe02f;</em>
       <span class="iconText">Explode Manifest</span>
@@ -20,7 +20,7 @@
       <em class="material-icons" [class.iconActive]="viewerState.showHelp">help</em>
       <span class="iconText">Help <span *ngIf="viewerState.showHelp">&#9989;</span></span>
     </div>
-    <div class="iconWrapper" (click)="saveCurrentViewer()">
+    <div class="iconWrapper" (click)="saveCurrentViewer($event)">
       <em
         class="material-icons"
         [class.iconActive]="storeViewerText === 'Stored ✅'"
@@ -44,7 +44,7 @@
       >
       <span class="iconText">{{ copyManifestText }}</span>
     </div>
-    <div class="iconWrapper" (click)="copyPermalinkUrl()">
+    <div class="iconWrapper" (click)="copyPermalinkUrl($event)">
       <em
         class="material-icons"
         [class.iconActive]="copyPermalinkText === 'Copy success ✅'"
@@ -53,7 +53,7 @@
       >
       <span class="iconText">{{ copyPermalinkText }}</span>
     </div>
-    <div class="iconWrapper" (click)="openDemoPage()">
+    <div class="iconWrapper" (click)="openDemoPage($event)">
       <em class="material-icons">&#xE86D;</em>
       <span class="iconText">Open Demo Page</span>
     </div>
@@ -74,7 +74,7 @@
       <em class="material-icons" [class.iconActive]="scrolling === 'tailManifest' || scrolling === 'autoScroll'">low_priority</em>
       <span class="iconText">Scrolling</span>
     </div>
-    <div class="iconWrapper" (click)="toggleVideo(!viewerState.showVideo)" *ngIf="type === 'hls' || type === 'dash' || type === 'vtt'">
+    <div class="iconWrapper" (click)="toggleVideo(!viewerState.showVideo)" *ngIf="type === 'unknown' || type === 'hls' || type === 'dash' || type === 'vtt'">
       <em class="material-icons" [class.iconActive]="viewerState.showVideo">&#xE333;</em>
       <span class="iconText">Show Video <span *ngIf="viewerState.showVideo">&#9989;</span></span>
     </div>
@@ -126,13 +126,53 @@
       <em class="material-icons" [class.iconActive]="viewerState.showPlayerLogs">receipt</em>
       <span class="iconText">Show Player Logs <span *ngIf="viewerState.showPlayerLogs">&#9989;</span></span>
     </div>
-    <div class="iconWrapper" (click)="toggleHlsIssues(!viewerState.showHlsIssues)" *ngIf="type === 'hls'">
+    <div class="iconWrapper" (click)="toggleHlsIssues(!viewerState.showHlsIssues)" *ngIf="type === 'unknown' || type === 'hls'">
       <em class="material-icons" [class.iconActive]="viewerState.showHlsIssues">warning</em>
       <span class="iconText">Show HLS Issues <span *ngIf="viewerState.showHlsIssues">&#9989;</span></span>
     </div>
     <div class="iconWrapper" (click)="toggleClip(!viewerState.showClip)" *ngIf="viewerState.showVideo">
       <em class="material-icons" [class.iconActive]="viewerState.showClip">content_cut</em>
       <span class="iconText">Show Clip Tool <span *ngIf="viewerState.showClip">&#9989;</span></span>
+    </div>
+    <div class="iconWrapper" (click)="toggleBitrateAudit(!viewerState.showBitrateAudit)" *ngIf="type === 'unknown' || type === 'hls'">
+      <em class="material-icons" [class.iconActive]="viewerState.showBitrateAudit">fact_check</em>
+      <span class="iconText">Show Declared vs Delivered <span *ngIf="viewerState.showBitrateAudit">&#9989;</span></span>
+    </div>
+    <div class="iconWrapper" (click)="toggleStartup(!viewerState.showStartup)" *ngIf="type === 'unknown' || type === 'hls'">
+      <em class="material-icons" [class.iconActive]="viewerState.showStartup">timer</em>
+      <span class="iconText">Show Startup Waterfall <span *ngIf="viewerState.showStartup">&#9989;</span></span>
+    </div>
+    <div class="iconWrapper" (click)="toggleLive(!viewerState.showLive)" *ngIf="type === 'unknown' || type === 'hls'">
+      <em class="material-icons" [class.iconActive]="viewerState.showLive">sensors</em>
+      <span class="iconText">Show Live <span *ngIf="viewerState.showLive">&#9989;</span></span>
+    </div>
+    <div class="iconWrapper" (click)="toggleLadderCheck(!viewerState.showLadderCheck)" *ngIf="type === 'unknown' || type === 'hls'">
+      <em class="material-icons" [class.iconActive]="viewerState.showLadderCheck">stacked_bar_chart</em>
+      <span class="iconText">Show Ladder Check <span *ngIf="viewerState.showLadderCheck">&#9989;</span></span>
+    </div>
+    <div class="iconWrapper" (click)="toggleAudioCompare(!viewerState.showAudioCompare)" *ngIf="type === 'unknown' || type === 'hls'">
+      <em class="material-icons" [class.iconActive]="viewerState.showAudioCompare">graphic_eq</em>
+      <span class="iconText">Show Audio Tracks <span *ngIf="viewerState.showAudioCompare">&#9989;</span></span>
+    </div>
+    <div class="iconWrapper" (click)="toggleCaptionCheck(!viewerState.showCaptionCheck)" *ngIf="type === 'unknown' || type === 'hls'">
+      <em class="material-icons" [class.iconActive]="viewerState.showCaptionCheck">closed_caption</em>
+      <span class="iconText">Show Captions <span *ngIf="viewerState.showCaptionCheck">&#9989;</span></span>
+    </div>
+    <div class="iconWrapper" (click)="toggleCompare(!viewerState.showCompare)" *ngIf="type === 'unknown' || type === 'hls'">
+      <em class="material-icons" [class.iconActive]="viewerState.showCompare">compare</em>
+      <span class="iconText">Show A/B Compare <span *ngIf="viewerState.showCompare">&#9989;</span></span>
+    </div>
+    <div class="iconWrapper" (click)="toggleEdgeView(!viewerState.showEdgeView)" *ngIf="type === 'unknown' || type === 'hls'">
+      <em class="material-icons" [class.iconActive]="viewerState.showEdgeView">dns</em>
+      <span class="iconText">Show Akamai Edge <span *ngIf="viewerState.showEdgeView">&#9989;</span></span>
+    </div>
+    <div class="iconWrapper" (click)="exportReport('html')" title="Download a token-redacted HTML report of this session">
+      <em class="material-icons">assignment_returned</em>
+      <span class="iconText">{{ exportReportText }}</span>
+    </div>
+    <div class="iconWrapper" (click)="exportReport('json')" title="Same report as JSON">
+      <em class="material-icons">data_object</em>
+      <span class="iconText">Export Report (JSON)</span>
     </div>
     <div class="iconWrapper" (click)="toggleFrameOverlay(!viewerState.showFrameOverlay)">
       <em class="material-icons" [class.iconActive]="viewerState.showFrameOverlay">video_label</em>
@@ -165,6 +205,31 @@
     <div class="iconWrapper" (click)="toggleXhrCredentials(!viewerState.xhrCredentials)">
       <em class="material-icons" [class.iconActive]="viewerState.xhrCredentials">&#xE897;</em>
       <span class="iconText">XHR Credentials <span *ngIf="viewerState.xhrCredentials">&#9989;</span></span>
+    </div>
+    <div
+      class="iconWrapper"
+      *ngIf="getGrafanaLinks().length"
+      [title]="grafanaTooltip"
+      (click)="setGrafanaShow(!showGrafanaOptions)"
+      (clickOutside)="setGrafanaShow(false)"
+    >
+      <div class="scrollingOptionsContainer grafanaOptionsContainer" *ngIf="showGrafanaOptions">
+        <div class="scrollingOptions">
+          <a
+            class="scrollOption grafanaLink"
+            *ngFor="let link of getGrafanaLinks()"
+            [href]="link.url"
+            target="_blank"
+            rel="noopener"
+            (click)="onGrafanaLinkClick(link, $event)"
+            >{{ link.label }}</a
+          >
+        </div>
+        <i class="material-icons">insights</i>
+        <span class="iconText">Open in Grafana</span>
+      </div>
+      <em class="material-icons">insights</em>
+      <span class="iconText">Open in Grafana</span>
     </div>
     <div class="iconWrapper" (click)="clearViewer()">
       <em class="material-icons" [class.iconActive]="clearSessionText === 'Clear success ✅'">&#xE033;</em>

@@ -14,4 +14,12 @@ export enum TabObjectName {
   HLSISSUES = 'HLS Issues',
   CLIP = 'Clip',
   WHISPER = 'AI Subtitles',
+  BITRATEAUDIT = 'Declared vs delivered',
+  STARTUP = 'Startup',
+  LIVE = 'Live',
+  LADDERCHECK = 'Ladder check',
+  AUDIOCOMPARE = 'Audio tracks',
+  CAPTIONCHECK = 'Captions',
+  COMPARE = 'Compare',
+  EDGEVIEW = 'Akamai edge',
 }

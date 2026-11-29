@@ -14,7 +14,6 @@ import {
   DashPlayerComponent,
   WrapperComponent,
   ManifestViewerComponent,
-  RelmMenuComponent,
   OptionsModalComponent,
 } from './components';
 
@@ -40,6 +39,14 @@ import { CMCDComponent } from './components/cmcd/cmcd.component';
 import { PlayerConfigComponent } from './components/player-config/player-config.component';
 import { MetricsDropdownComponent } from './components/metrics-dropdown/metrics-dropdown.component';
 import { StallDetectorComponent } from './components/stall-detector/stall-detector.component';
+import { BitrateAuditComponent } from './components/bitrate-audit/bitrate-audit.component';
+import { StartupWaterfallComponent } from './components/startup-waterfall/startup-waterfall.component';
+import { LiveModeComponent } from './components/live-mode/live-mode.component';
+import { LadderCheckComponent } from './components/ladder-check/ladder-check.component';
+import { AudioCompareComponent } from './components/audio-compare/audio-compare.component';
+import { CaptionCheckComponent } from './components/caption-check/caption-check.component';
+import { CompareComponent } from './components/compare/compare.component';
+import { EdgeViewComponent } from './components/edge-view/edge-view.component';
 import { SubtitlesViewerComponent } from './components/subtitles-viewer/subtitles-viewer.component';
 import { InfoContainerComponent } from './components/info-container/info-container.component';
 import { ErrorDisplayComponent } from './components/error-display/error-display.component';
@@ -54,8 +61,13 @@ import { DownloadDataManager } from './shared/services/download-data-manager.ser
 import { DrmModalComponent } from './components/drm-modal/drm-modal.component';
 
 import { ToastrModule } from 'ngx-toastr';
+import { TokenIndicatorComponent } from './components/token-indicator/token-indicator.component';
 import { ShakaPlayerComponent } from './components/shaka-player/shaka-player.component';
+import { VideojsPlayerComponent } from './components/videojs-player/videojs-player.component';
 import * as Shakajs from 'shaka-player';
+import { DeviceProfileComponent } from './components/device-profile/device-profile.component';
+import { AudioTrackSelectComponent } from './components/audio-track-select/audio-track-select.component';
+import { SingleBitrateSelectComponent } from './components/single-bitrate-select/single-bitrate-select.component';
 import { PlayerDropdownComponent } from './components/player-dropdown/player-dropdown.component';
 import { PipesModule } from './shared/pipes/pipes.module';
 import { ScteDisplayComponent } from './components/scte-display/scte-display.component';
@@ -77,12 +89,12 @@ declare global {
 @NgModule({
   declarations: [
     AppComponent,
+    TokenIndicatorComponent,
     HlsPlayerComponent,
     DashPlayerComponent,
     WrapperComponent,
     ManifestViewerComponent,
-    RelmMenuComponent,
-    OptionsModalComponent,
+      OptionsModalComponent,
     PlayerOverlayComponent,
     VirtualScrollComponent,
     TextComponent,
@@ -92,6 +104,14 @@ declare global {
     CMCDComponent,
     MetricsDropdownComponent,
     StallDetectorComponent,
+    BitrateAuditComponent,
+    StartupWaterfallComponent,
+    LiveModeComponent,
+    LadderCheckComponent,
+    AudioCompareComponent,
+    CaptionCheckComponent,
+    CompareComponent,
+    EdgeViewComponent,
     SubtitlesViewerComponent,
     SubtitlesComponent,
     InfoContainerComponent,
@@ -104,7 +124,11 @@ declare global {
     SegmentInspectorComponent,
     DrmModalComponent,
     ShakaPlayerComponent,
+    VideojsPlayerComponent,
     PlayerDropdownComponent,
+    DeviceProfileComponent,
+    AudioTrackSelectComponent,
+    SingleBitrateSelectComponent,
     ScteDisplayComponent,
     PlayerConfigComponent,
     HlsIssuesComponent,

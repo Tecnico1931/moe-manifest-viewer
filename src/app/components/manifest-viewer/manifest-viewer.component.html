@@ -35,6 +35,7 @@
                   <div class="response tab-dropdown" [class.highlight]="resChange" [class.highlightError]="resErrorChange">
                     <span>{{ res.status }} {{ res.statusText }}</span>
                   </div>
+                  <div class="tab-dropdown"><app-token-indicator [url]="currentUrl + params" [status]="res.status"></app-token-indicator></div>
                   <div *ngIf="type === 'dash'" class="tab-dropdown">
                     <div class="dashDropdown" *ngIf="bandwidths && bandwidths.length">
                       <div class="dropdownContainer">
@@ -69,6 +70,15 @@
                     class="tab-dropdown"
                   >
                     <button class="setLevelButton">Master</button>
+                  </div>
+                  <div *ngIf="type === 'hls'" class="tab-dropdown">
+                    <app-device-profile mode="select" [viewerId]="viewerState.id" [selectedPlayer]="selectedPlayer"></app-device-profile>
+                  </div>
+                  <div *ngIf="type === 'hls'" class="tab-dropdown">
+                    <app-single-bitrate-select [current]="singleBitrateKey" (renditionChange)="setSingleBitrate($event)"></app-single-bitrate-select>
+                  </div>
+                  <div *ngIf="type === 'hls'" class="tab-dropdown">
+                    <app-audio-track-select [viewerState]="viewerState"></app-audio-track-select>
                   </div>
                   <div class="tab-dropdown">
                     <div class="playerDropdown">
@@ -143,6 +153,14 @@
         (onTogglePlayerLogs)="togglePlayerLogs($event)"
         (onToggleHlsIssues)="toggleHlsIssues($event)"
         (onToggleClip)="toggleClip($event)"
+        (onToggleBitrateAudit)="toggleBitrateAudit($event)"
+        (onToggleStartup)="toggleStartup($event)"
+        (onToggleLive)="toggleLive($event)"
+        (onToggleLadderCheck)="toggleLadderCheck($event)"
+        (onToggleAudioCompare)="toggleAudioCompare($event)"
+        (onToggleCaptionCheck)="toggleCaptionCheck($event)"
+        (onToggleCompare)="toggleCompare($event)"
+        (onToggleEdgeView)="toggleEdgeView($event)"
         (onToggleFrameOverlay)="toggleFrameOverlay($event)"
         (onToggleUseGlobalToken)="onUseGlobalTokenChange($event)"
         (onTogglePolling)="setPollingActive($event)"
@@ -229,6 +247,14 @@
         viewerState.showVideo ||
         viewerState.showScteDisplay ||
         viewerState.showSubtitles ||
+        viewerState.showBitrateAudit ||
+        viewerState.showStartup ||
+        viewerState.showLive ||
+        viewerState.showLadderCheck ||
+        viewerState.showAudioCompare ||
+        viewerState.showCaptionCheck ||
+        viewerState.showCompare ||
+        viewerState.showEdgeView ||
         viewerState.showFrameOverlay
       "
       [class.onlyViewer]="isOnlyViewer"
@@ -244,6 +270,14 @@
           viewerState.showPlayerLogs ||
           viewerState.showScteDisplay ||
           viewerState.showSubtitles ||
+          viewerState.showBitrateAudit ||
+          viewerState.showStartup ||
+          viewerState.showLive ||
+          viewerState.showLadderCheck ||
+          viewerState.showAudioCompare ||
+          viewerState.showCaptionCheck ||
+          viewerState.showCompare ||
+          viewerState.showEdgeView ||
           viewerState.showFrameOverlay
         "
         [class.videoShowing]="viewerState.showVideo"
@@ -297,6 +331,12 @@
             [width]="widthInPx"
             *ngIf="selectedPlayer === VideoPlayers.SHAKA_PLAYER"
           ></app-shaka-player>
+          <app-videojs-player
+            (onBitrateList)="getBitrateList($event)"
+            [viewerState]="viewerState"
+            [width]="widthInPx"
+            *ngIf="selectedPlayer === VideoPlayers.VIDEOJS_PLAYER"
+          ></app-videojs-player>
         </div>
       </div>
     </div>

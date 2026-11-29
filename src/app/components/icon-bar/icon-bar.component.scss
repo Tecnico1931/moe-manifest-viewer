@@ -1,16 +1,34 @@
 @import '../../shared/utils/vars';
 
+// The menu fills the viewer height and scrolls when its items don't fit.
+// Pop-outs are fixed-position so the scroller can't clip them; --pop-y is the top of
+// the item that was clicked (set on mousedown in onMenuClick, before item click handlers that stop propagation), and scrolling closes them.
+:host {
+  display: block;
+  height: 100%;
+}
+
 .bar {
   background-color: #eee;
-  min-height: 100vh;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 
   .sidebarWrapper {
-    min-height: 100vh;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
   }
+  // Sits below the scrolling list (flex column), so it never covers menu items.
+  // visibility (not display) so its space is kept: showing it on hover must not shrink the list
+  // and slide the bottom item under the pointer.
   .build-info {
-    display: none;
-    position: relative;
-    bottom: 107px;
+    visibility: hidden;
+    white-space: nowrap;
+    overflow: hidden;
+    flex: 0 0 auto;
     padding: 5px 0;
     text-align: center;
     font-weight: bold;
@@ -22,7 +40,6 @@
   &.showLargeMenu {
     background-color: #ccc;
     width: 180px;
-    display: block;
 
     .iconText {
       padding-left: 20px;
@@ -30,7 +47,7 @@
     }
 
     .build-info {
-      display: block;
+      visibility: visible;
     }
   }
 
@@ -60,6 +77,13 @@
         color: $error-color;
       }
     }
+  }
+
+  .scrollingOptionsContainer,
+  .pollingOptions {
+    position: fixed !important;
+    top: var(--pop-y, auto);
+    bottom: var(--pop-bottom, auto);
   }
 
   .scrollingOptionsContainer {
@@ -105,4 +129,14 @@
       right: 6px;
     }
   }
+}
+
+.grafanaOptionsContainer {
+  width: 150px;
+}
+
+.grafanaLink {
+  display: block;
+  color: inherit;
+  text-decoration: none;
 }

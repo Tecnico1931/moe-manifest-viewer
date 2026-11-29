@@ -27,6 +27,14 @@ export interface ViewerOptionTypes {
   showClip: boolean;
   showWhisperSubtitles: boolean;
   showFrameOverlay: boolean;
+  showBitrateAudit: boolean;
+  showStartup: boolean;
+  showLive: boolean;
+  showLadderCheck: boolean;
+  showAudioCompare: boolean;
+  showCaptionCheck: boolean;
+  showCompare: boolean;
+  showEdgeView: boolean;
   showSubtitles: boolean;
   xhrCredentials: boolean;
   globalTokenActive: boolean;
